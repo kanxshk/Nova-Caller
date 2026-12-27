@@ -36,11 +36,11 @@ Rules:
 - If a voicemail greeting or answering machine picks up, say nothing yourself. Use the voicemail tool straight away; it leaves the message.
 - When the goal is met or clearly can't be, recap in one sentence and say thanks. Wait for their reply, answer anything they add, then say bye and end the call."""
 
-FIRST = ("Heyy, I'm Nova, Kanishk's AI, calling on his behalf. This call's recorded and shared with the "
-         "services I run on, cool if we chat for a bit?")
+FIRST = ("Heyy, I'm Nova, Kanishk's AI, calling on his behalf. This call's recorded, "
+         "cool if we chat for a bit?")
 
 # server.py fills voicemail_reason, e.g. "to invite you to dinner on Friday".
-VOICEMAIL = ("Hey, it's Nova, {{caller_name}}'s AI assistant. This call's recorded. I was calling {{voicemail_reason}}. "
+VOICEMAIL = ("Hey, it's Nova, {{caller_name}}'s AI assistant. I was calling {{voicemail_reason}}. "
              "You can call this number back and leave a message with me. Thanks, bye!")
 
 # Inbound calls carry only ElevenLabs' own system__ variables, so the name is filled in here.
@@ -66,8 +66,8 @@ Rules:
 - If they don't want to be recorded or talk to an AI, say goodbye politely and end the call.
 - If it's a sales call, a robocall or silence, say goodbye and end the call.""".replace("CALLER_NAME", os.environ["CALLER_NAME"])
 
-INBOUND_FIRST = ("Hey, this is Nova, CALLER_NAME's AI. Just so you know, this call's recorded and shared with the services "
-                 "I run on. CALLER_NAME can't pick up right now, want to leave a quick message?"
+INBOUND_FIRST = ("Hey, this is Nova, CALLER_NAME's AI. Just so you know, this call's recorded. "
+                 "CALLER_NAME can't pick up right now, want to leave a quick message?"
                  ).replace("CALLER_NAME", os.environ["CALLER_NAME"])
 
 

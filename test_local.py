@@ -70,7 +70,8 @@ def check_setup(env):
         assert a["conversation_config"]["agent"]["disable_first_message_interruptions"]
     assert inbound["conversation_config"]["conversation"]["max_duration_seconds"] == 180
     voicemail = out["conversation_config"]["agent"]["prompt"]["built_in_tools"]["voicemail_detection"]["params"]["voicemail_message"]
-    assert "AI" in voicemail and "recorded" in voicemail and "{{voicemail_reason}}" in voicemail
+    assert "recorded" in out["conversation_config"]["agent"]["first_message"]
+    assert "AI" in voicemail and "{{voicemail_reason}}" in voicemail
     text = json.dumps(inbound)
     assert "Pat's AI" in text and "recorded" in text and "CALLER_NAME" not in text and text.count("{{") == text.count("{{system__caller_id}}") == 1
 
