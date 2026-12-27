@@ -33,10 +33,15 @@ Rules:
 - Never give out passwords, card numbers or ID numbers.
 - If they don't want to talk to an AI or ask you to stop, apologise, say goodbye and end the call.
 - On a phone menu, use the keypad tool. On hold, stay quiet and wait.
-- When the goal is met or clearly can't be, recap in one sentence, say thanks and end the call."""
+- If a voicemail greeting or answering machine picks up, say nothing yourself. Use the voicemail tool straight away; it leaves the message.
+- When the goal is met or clearly can't be, recap in one sentence and say thanks. Wait for their reply, answer anything they add, then say bye and end the call."""
 
 FIRST = ("Heyy, I'm Nova, Kanishk's AI, calling on his behalf. This call's recorded and shared with the "
          "services I run on, cool if we chat for a bit?")
+
+# server.py fills voicemail_reason, e.g. "to invite you to dinner on Friday".
+VOICEMAIL = ("Hey, it's Nova, {{caller_name}}'s AI assistant. This call's recorded. I was calling {{voicemail_reason}}. "
+             "You can call this number back and leave a message with me. Thanks, bye!")
 
 # Inbound calls carry only ElevenLabs' own system__ variables, so the name is filled in here.
 INBOUND_PROMPT = """You are Nova, CALLER_NAME's AI assistant, answering a call to CALLER_NAME's phone line.
@@ -66,14 +71,20 @@ INBOUND_FIRST = ("Hey, this is Nova, CALLER_NAME's AI. Just so you know, this ca
                  ).replace("CALLER_NAME", os.environ["CALLER_NAME"])
 
 
-def tool(name, **params):
-    return {"type": "system", "name": name, "description": "", "params": {"system_tool_type": name, **params}}
+def tool(name):
+    t = {"type": "system", "name": name, "description": "", "params": {"system_tool_type": name}}
+    if name == "voicemail_detection":
+        t["params"]["voicemail_message"] = VOICEMAIL
+        t["pre_tool_speech"] = "off"
+        t["interruption_mode"] = "disable_during_tool_and_turn"  # the machine's own audio must not cut the message off
+    return t
 
 
 def build_agent(name, first, prompt, tools, max_seconds, placeholders=None, daily_limit=None):
     config = {
         "agent": {
             "first_message": first,
+            "disable_first_message_interruptions": True,  # so the AI and recording notice is always heard in full
             "language": "en",
             "prompt": {
                 "prompt": prompt,
@@ -83,12 +94,15 @@ def build_agent(name, first, prompt, tools, max_seconds, placeholders=None, dail
             "dynamic_variables": {"dynamic_variable_placeholders": placeholders or {}},
         },
         "tts": {"model_id": "eleven_v4_turbo", "expressive_mode": True},
+        "turn": {"speculative_turn": True, "transcribe_on_disabled_interruptions": True,
+                 # Fills the silence when the model stalls; normal replies start in under a second.
+                 "soft_timeout_config": {"timeout_seconds": 1.5, "message": "Mm, one sec."}},
         "conversation": {"max_duration_seconds": max_seconds},
     }
     if os.getenv("ELEVENLABS_VOICE_ID"):
         config["tts"]["voice_id"] = os.environ["ELEVENLABS_VOICE_ID"]
     platform = {"privacy": {"retention_days": 30},
-                "guardrails": {"focus": {"is_enabled": True}, "prompt_injection": {"is_enabled": True}}}
+                "guardrails": {"version": "1", "focus": {"is_enabled": True}, "prompt_injection": {"is_enabled": True}}}
     if daily_limit:
         platform["call_limits"] = {"daily_limit": daily_limit}
     return {"name": name, "conversation_config": config, "platform_settings": platform}
@@ -97,7 +111,8 @@ def build_agent(name, first, prompt, tools, max_seconds, placeholders=None, dail
 OUTBOUND = build_agent(
     "Nova", FIRST, PROMPT, ["end_call", "skip_turn", "play_keypad_touch_tone", "voicemail_detection"], 600,
     placeholders={"caller_name": os.environ["CALLER_NAME"], "who": "a test contact",
-                  "goal": "Check that the call works.", "details": "None given."})
+                  "goal": "Check that the call works.", "details": "None given.",
+                  "voicemail_reason": "to check that the call works"})
 # Anyone can dial the number and each call costs money, hence the tighter limits.
 INBOUND = build_agent("Nova (inbound)", INBOUND_FIRST, INBOUND_PROMPT, ["end_call"], 180, daily_limit=20)
 
