@@ -18,7 +18,8 @@ Remote MCP server that lets Claude (and Claude Duet) place calls and read phone 
   both set on the agent.
 - **Voicemail:** the voicemail tool speaks `VOICEMAIL` (in `setup_agent.py`) and hangs up. `place_call` supplies its
   `voicemail_reason`, so deploy `server.py` before adding a new variable to an agent.
-- Both agents' greetings can't be interrupted, and a short filler covers model replies slower than 1.5 seconds.
+- Both agents share `STYLE` (in `setup_agent.py`) and the patient turn setting. Their greetings can't be interrupted, so the
+  recording notice is always heard, and a short filler covers model replies slower than 3 seconds.
 - Both keep recordings and transcripts for 30 days, and share the voice in `ELEVENLABS_VOICE_ID`.
 - **Railway variables:** CALLER_NAME, ELEVENLABS_API_KEY, ELEVENLABS_AGENT_ID, ELEVENLABS_INBOUND_AGENT_ID,
   ELEVENLABS_PHONE_NUMBER_ID, MCP_TOKEN, ALLOWED_PREFIXES, MAX_CALLS_PER_DAY, PORT (8000). Never the Twilio credentials.
