@@ -86,6 +86,7 @@ async def check_server():
     await server.place_call("+12155550123", "Sam", "Invite Sam to dinner", "to invite you to dinner.")
     sent_vars = bodies["POST", "/v1/convai/twilio/outbound-call", None]["conversation_initiation_client_data"]["dynamic_variables"]
     assert sent_vars["voicemail_reason"] == "to invite you to dinner"
+    assert server.clean_number("+91 98765 43210") == "+919876543210"
     for bad in ("+4412345678901", "+19005550123", "5550123"):
         try:
             server.clean_number(bad)
@@ -109,6 +110,6 @@ if __name__ == "__main__":
     clean["ELEVENLABS_BASE_URL"] = f"http://127.0.0.1:{srv.server_port}"
     check_setup(clean)
     os.environ.update(clean, ELEVENLABS_API_KEY="x", ELEVENLABS_AGENT_ID="out_1", ELEVENLABS_INBOUND_AGENT_ID="in_1",
-                      ELEVENLABS_PHONE_NUMBER_ID="ph_1", CALLER_NAME="Pat", MCP_TOKEN="t" * 32, ALLOWED_PREFIXES="+1")
+                      ELEVENLABS_PHONE_NUMBER_ID="ph_1", CALLER_NAME="Pat", MCP_TOKEN="t" * 32, ALLOWED_PREFIXES="+1,+91")
     asyncio.run(check_server())
     print("ok")
